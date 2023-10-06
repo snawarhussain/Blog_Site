@@ -1,0 +1,45 @@
+name: Deploy Jekyll Site to Public Repo
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout private repo code
+      uses: actions/checkout@v2
+      
+    - name: Set up Ruby
+      uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: 3.2
+
+    - name: Build Jekyll site
+      run: |
+        gem install bundler
+        bundle install
+        bundle exec jekyll build
+    
+    - name: Checkout public repo
+      uses: actions/checkout@v2
+      with:
+        repository: snawarhussain/BigBlunders
+        token: ${{ secrets.PUBLIC_REPO_ACCESS_TOKEN }}
+        path: BigBlunders
+
+    - name: Copy static files to public repo
+      run: cp -R _site/* BigBlunders/
+      
+    - name: Commit and push to public repo
+      run: |
+        cd  BigBlunders
+        git config user.name "GitHub Actions"
+        git config user.email "github-actions@example.com"
+        git add .
+        git commit -m "Update static site"
+        git push
+
