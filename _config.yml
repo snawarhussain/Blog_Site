@@ -57,7 +57,8 @@ plugins:
   - jemoji
   - jekyll-include-cache
 
-url: "/BigBlunders"
+url: "https://snawarhussain.github.io"
+baseurl: "BigBlunders" # the subpath of your site, e.g. /blog
 author:
   name: "Snawar Hussain"
   avatar: "/assets/images/snawarhussain.webp"
