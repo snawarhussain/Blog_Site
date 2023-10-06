@@ -57,6 +57,7 @@ plugins:
   - jemoji
   - jekyll-include-cache
 
+url: "/BigBlunders"
 author:
   name: "Snawar Hussain"
   avatar: "/assets/images/snawarhussain.webp"
