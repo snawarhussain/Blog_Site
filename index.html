@@ -1,16 +1,32 @@
 ---
-# You don't need to edit this file, it's empty on purpose.
-# Edit theme's home layout instead if you wanna make some changes
-# See: https://jekyllrb.com/docs/themes/#overriding-theme-defaults
+# Layout settings
 layout: home
 author_profile: true
-excerpt: "Blog site made using jekyll theme **[Minimal Mistakes](https://mmistakes.github.io/minimal-mistakes/)** "
+
+# Meta description for SEO
+description: "A technical blog exploring  advancements in AI, computational modeling, Computer Vision, and MRI physics and Simulation."
+
+# Excerpt for displaying a brief about the blog
+excerpt: "Powered by the theme [Minimal Mistakes](https://mmistakes.github.io/minimal-mistakes/). 
+ Here I explore topics in AI, computational modeling, MR physics, and more. "
+
+# Header settings
 header:
   overlay_image: /assets/images/about1.webp
-  overlay_filter: 0.5 # same as adding an opacity of 0.5 to a black background
-  caption: "Photo Location: [**Heimifeng forest park**](https://instagram.com/snawar_hussain)"
+  overlay_filter: 0.5 # Opacity
+  caption: "Photo Location: [Heimifeng Forest Park](https://instagram.com/snawar_hussain)"
   actions:
     - label: "Github"
-      url: "https://github.com/snawarhussain/CodingBlog"
+      url: "https://github.com/snawarhussain/"
+    - label: "CV"
+      url: "/CV/"
+
+# SEO settings
+<!-- permalink: / -->
+title: "Big Blunders"
+tags: [AI, Computational Modeling, MRI Physics]
+categories: [AI, Computational Modeling, MRI Physics]
 ---
-<link rel="shortcut icon" href="{{ "assets/favicon.ico" | prepend: site.baseurl }}" >
+
+<!-- Additional metadata -->
+<link rel="shortcut icon" href="{{ 'assets/favicon.ico' | prepend: site.baseurl }}" >
