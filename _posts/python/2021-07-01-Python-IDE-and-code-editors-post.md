@@ -58,7 +58,7 @@ Once its finisehd installing. fire it up and  in the left panel search for the e
 
 install the extention and make sure it's enabled. follwo the rest of the tutorial on the extesion page that showed up to select python iterpretor as well as  to run and debug code.
 
-**Notice:** installing python extention does not install python programming language in the system. It's basically just a bridge for vscode to communicate with the python installed in the system.It also has some editional features like code completion and debugging. If you don't have python installed already, then please refer to the [Python and virtual environment]({%post_url/python/conda/2021-6-30-Python-conda-virtual-environment%})post 
+**Notice:** installing python extention does not install python programming language in the system. It's basically just a bridge for vscode to communicate with the python installed in the system.It also has some editional features like code completion and debugging. If you don't have python installed already, then please refer to the [Python and virtual environment]{% post_url python/conda/2021-06-30-Python-conda-virtual-environment %}  post 
 {: .notice--info}
 
 # PyCharm
