@@ -2,7 +2,7 @@
 title: "1D Fourier Transform: A Visual Guide for Decoding Signals with Complex Numbers"
 excerpt: "An in-depth exploration of Fourier Transform and complex numbers in MRI. Understand the critical role these concepts play in signal processing and MR imaging through detailed examples and code."
 header:
-  overlay_image: /assets/images/1D_FT/mri_cover2.png
+  overlay_image: /assets/images/1D_FT/mri_cover.webp
   overlay_filter: 0.25 # Adjusted for optimal image visibility
 categories:
     - MRI Analysis
