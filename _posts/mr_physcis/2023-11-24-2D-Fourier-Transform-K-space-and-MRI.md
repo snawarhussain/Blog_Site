@@ -2,7 +2,7 @@
 title: "2D Fourier Transform and Complex Numbers in MR Physics"
 excerpt: "Dive deep into the role of complex numbers and Fourier Transform in Magnetic Resonance Imaging (MRI), featuring practical coding examples and a detailed analysis of MR physics and simulation."
 header:
-  overlay_image: /assets/images/2D_FT/mri_cover.png
+  overlay_image: /assets/images/2D_FT/mri_cover.webp
   overlay_filter: 0.3 # Enhancing visual appeal and relevance to MRI
 categories:
     - Educational
