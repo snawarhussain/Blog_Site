@@ -22,7 +22,7 @@ description: >- # this means to ignore newlines until "baseurl:"
 teaser: /assets/images/coding_stock.jpg
 twitter_username: SanawarHussain
 github_username: sanawarhussain
-minimal_mistakes_skin: air
+minimal_mistakes_skin: dark
 search: true
 
 # Build settings
