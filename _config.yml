@@ -62,10 +62,9 @@ plugins:
 author:
   name: "Snawar Hussain"
   avatar: "/assets/images/snawarhussain.webp"
-  bio: "PhD fellow at Zhejiang University
-    <br>majoring in Computer Science
-    <br>Research Areas: Machine Vision, Computational Ethology, BCI"
-  location: Hangzhou, China
+  bio: "PhD fellow @ Fraunhofer 
+    <br>Research Areas: Computational MRI, AI for Science"
+  location: Bremen, Germany
   links:
     # - label: "Website"
     #   icon: "fas fa-fw fa-link"
@@ -79,7 +78,7 @@ author:
     - label: "Instagram"
       icon: "fab fa-fw fa-instagram"
       url: "https://instagram.com/snawar_hussain"
-    # - label: "Changsh,China"
+    # - label: "Changsha,China"
     #   icon: "fas fa-map-marker-alt"
     #   url: "https://twitter.com/SnawarHussain"
 
@@ -107,7 +106,7 @@ defaults:
       comments: true
       share: true
       related: true
-      words_per_minute: 100
+      words_per_minute: 150
   # _pages
   - scope:
       path: "_pages"
