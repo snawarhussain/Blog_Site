@@ -1,6 +1,6 @@
 ---
 title: "GPT model Causal Multi-Head Attention Mechanism: Pure and Simple"
-excerpt: "Exploring the crucial role of gradient fields in MRI for stepping through K-space."
+excerpt: "How does the multi-head attention mechanism work in transformers? Let's break it down step-by-step, starting from the input sequence and moving through the entire process."
 header:
   overlay_image: /assets/images/atten_mech/cover.png
   overlay_filter: 0.3 # A visual enhancement connecting to the theme of MRI and K-space exploration
