@@ -75,9 +75,9 @@ author:
     - label: "GitHub"
       icon: "fab fa-fw fa-github"
       url: "https://github.com/snawarhussain"
-    - label: "Instagram"
-      icon: "fab fa-fw fa-instagram"
-      url: "https://instagram.com/snawar_hussain"
+    # - label: "Instagram"
+    #   icon: "fab fa-fw fa-instagram"
+    #   url: "https://instagram.com/snawar_hussain"
     # - label: "Changsha,China"
     #   icon: "fas fa-map-marker-alt"
     #   url: "https://twitter.com/SnawarHussain"
@@ -90,9 +90,9 @@ footer:
     - label: "GitHub"
       icon: "fab fa-fw fa-github"
       url: "https://github.com/snawarhussain"
-    - label: "Instagram"
-      icon: "fab fa-fw fa-instagram"
-      url: "https://instagram.com/snawar_hussain"
+    # - label: "Instagram"
+    #   icon: "fab fa-fw fa-instagram"
+    #   url: "https://instagram.com/snawar_hussain"
 
 defaults:
   # _posts
