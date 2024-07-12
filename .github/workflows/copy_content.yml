@@ -19,6 +19,8 @@ jobs:
         ruby-version: 3.2
 
     - name: Build Jekyll site
+      env:
+        BUNDLE_PATH: vendor/bundle
       run: |
         gem install bundler
         bundle install
