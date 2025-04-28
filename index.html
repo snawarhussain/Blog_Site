@@ -1,23 +1,29 @@
 ---
 layout: default
-title: "HOME"
+title: "Home"
 ---
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <title>Apple-Like Smooth Scroll</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<link rel="stylesheet" href="assets/css/styles-5INURTSO.css">
+<div class="custom-landing-wrapper">
+  
+  <div class="landing-container">
+    <app-root></app-root>
 
-</head>
-<body>
-    <div class="sections-container">
-        <div class="section">Welcome to My 3D Blog</div>
-        <div class="section">Scroll Down to Explore</div>
-        <div class="section">Experience Interactive 3D Animation</div>
-        <div class="section">Latest Blog Posts Below</div>
-        <div class="section">Latest Blog Post2s Below</div>
-    </div>
-</body>
-</html>
+    <script src="assets/js/polyfills-FFHMD2TL.js" type="module"></script>
+    <script src="assets/js/main-FHSBR6VL.js" type="module"></script>
+
+  </div>
+
+  <!-- Blog Posts Section -->
+  <div class="blog-posts-container">
+    <h2>Latest Blog Posts</h2>
+    <ul>
+      {% for post in site.posts limit:5 %}
+        <li>
+          <a href="{{ post.url }}">{{ post.title }}</a> - <small>{{ post.date | date: "%B %d, %Y" }}</small>
+        </li>
+      {% endfor %}
+    </ul>
+    <a href="/blog/">View All Posts</a>
+  </div>
+
+</div>
