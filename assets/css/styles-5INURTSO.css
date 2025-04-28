@@ -10,7 +10,7 @@
   position: relative;
 } */
 .custom-landing-wrapper {
-    width: 100vw;
+    width: 65vw;
     /* height: 100vh; */
     margin: 2rem auto;
     /* background-color: #769ae7; */
@@ -18,8 +18,11 @@
     /* border-radius: 10px; */
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
     position: relative;
+    font-size: 0.5vw; /* NEW! */
+    /* left: 50%; */
 
   .landing-container {
+    
     width: 100%;
     /* max-width: 1200px; */
     height: 700px;
