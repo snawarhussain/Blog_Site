@@ -7811,96 +7811,7 @@ The integral form of the Biot–Savart law is basically a summation of the contr
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">pv_field_animation</span><span class="p">(</span><span class="n">wire_positions</span><span class="p">,</span> <span class="n">current_phases</span><span class="p">,</span>
-                       <span class="n">t</span><span class="p">,</span>
-                       <span class="n">obs_positions</span><span class="p">,</span>
-                       <span class="n">L</span><span class="o">=</span><span class="mf">0.03</span><span class="p">,</span>
-                       <span class="n">wire_radius</span><span class="o">=</span><span class="mf">0.002</span><span class="p">,</span>
-                       <span class="n">Nt</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span>
-                       <span class="n">anim_name</span><span class="o">=</span><span class="s2">"b1_1_wire.gif"</span><span class="p">,</span>
-                       <span class="n">scaled</span><span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-                       <span class="n">g_func</span><span class="o">=</span><span class="kc">None</span>
-                       <span class="p">):</span>
-    <span class="n">plotter</span> <span class="o">=</span> <span class="n">pv</span><span class="o">.</span><span class="n">Plotter</span><span class="p">(</span><span class="n">off_screen</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">notebook</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-    <span class="n">wire_actors</span> <span class="o">=</span> <span class="p">[]</span>
-    
-  
-    <span class="c1"># Create wires and assign rotating complex currents</span>
-    <span class="k">for</span> <span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">),</span> <span class="n">phi</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">wire_positions</span><span class="p">,</span> <span class="n">current_phases</span><span class="p">):</span>
-        <span class="n">line</span> <span class="o">=</span> <span class="n">pv</span><span class="o">.</span><span class="n">Line</span><span class="p">(</span><span class="n">pointa</span><span class="o">=</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="o">-</span><span class="n">L</span><span class="o">/</span><span class="mi">2</span><span class="p">),</span> <span class="n">pointb</span><span class="o">=</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">L</span><span class="o">/</span><span class="mi">2</span><span class="p">),</span> <span class="n">resolution</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
-        <span class="n">tube</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">tube</span><span class="p">(</span><span class="n">radius</span><span class="o">=</span><span class="n">wire_radius</span><span class="p">)</span>
-        <span class="n">actor</span> <span class="o">=</span> <span class="n">plotter</span><span class="o">.</span><span class="n">add_mesh</span><span class="p">(</span><span class="n">tube</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">'gray'</span><span class="p">)</span>
-        <span class="n">wire_actors</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">actor</span><span class="p">,</span> <span class="n">phi</span><span class="p">,</span> <span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)))</span>
-        
-    <span class="c1"># Vector glyphs for field</span>
-    <span class="n">field_arrows</span> <span class="o">=</span> <span class="n">pv</span><span class="o">.</span><span class="n">PolyData</span><span class="p">(</span><span class="n">obs_positions</span><span class="p">)</span>
-    <span class="n">field_vectors</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">obs_positions</span><span class="p">)</span>
-    <span class="n">field_arrows</span><span class="p">[</span><span class="s2">"vectors"</span><span class="p">]</span> <span class="o">=</span> <span class="n">field_vectors</span>
-    <span class="n">glyphs</span> <span class="o">=</span> <span class="n">field_arrows</span><span class="o">.</span><span class="n">glyph</span><span class="p">(</span><span class="n">orient</span><span class="o">=</span><span class="s2">"vectors"</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">factor</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
-    <span class="n">glyph_actor</span> <span class="o">=</span> <span class="n">plotter</span><span class="o">.</span><span class="n">add_mesh</span><span class="p">(</span><span class="n">glyphs</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">'red'</span><span class="p">)</span>
 
-
-    <span class="c1"># Display static initial state (frame 0)</span>
-    <span class="n">ti</span> <span class="o">=</span> <span class="n">t</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-    <span class="n">g_norm</span> <span class="o">=</span> <span class="n">g_func</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">g_func</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
-    <span class="n">B_field</span> <span class="o">=</span> <span class="n">compute_field_at_t</span><span class="p">(</span>
-                                <span class="n">wire_actors</span><span class="p">,</span>
-                                <span class="n">obs_positions</span><span class="p">,</span>
-                                <span class="n">L</span><span class="p">,</span> <span class="n">ti</span><span class="p">,</span>
-                                <span class="n">g_norm</span><span class="o">=</span><span class="n">g_norm</span><span class="p">)</span>
-    <span class="n">B_real</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">B_field</span><span class="p">)</span>
-    <span class="n">B_real</span> <span class="o">=</span> <span class="n">B_real</span><span class="o">/</span><span class="n">B_real</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>  <span class="c1"># Normalize for better visualization</span>
-    <span class="c1"># Update field vectors</span>
-    <span class="n">field_arrows</span><span class="p">[</span><span class="s2">"vectors"</span><span class="p">]</span> <span class="o">=</span> <span class="n">B_real</span>
-    <span class="k">if</span> <span class="n">scaled</span><span class="p">:</span>
-        <span class="n">glyphs</span><span class="o">.</span><span class="n">deep_copy</span><span class="p">(</span><span class="n">field_arrows</span><span class="o">.</span><span class="n">glyph</span><span class="p">(</span><span class="n">orient</span><span class="o">=</span><span class="s2">"vectors"</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span><span class="n">factor</span><span class="o">=</span><span class="mf">0.03</span><span class="p">))</span>
-    <span class="k">else</span><span class="p">:</span>    
-        <span class="n">glyphs</span><span class="o">.</span><span class="n">deep_copy</span><span class="p">(</span><span class="n">field_arrows</span><span class="o">.</span><span class="n">glyph</span><span class="p">(</span><span class="n">orient</span><span class="o">=</span><span class="s2">"vectors"</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">factor</span><span class="o">=</span><span class="mf">0.01</span><span class="p">))</span>
-    <span class="c1"># Open GIF</span>
-    <span class="n">plotter</span><span class="o">.</span><span class="n">open_gif</span><span class="p">(</span><span class="n">anim_name</span><span class="p">,</span> <span class="n">fps</span><span class="o">=</span><span class="mi">60</span><span class="p">)</span>
-    <span class="n">plotter</span><span class="o">.</span><span class="n">isometric_view_interactive</span><span class="p">()</span>
-    <span class="n">plotter</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">auto_close</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">interactive_update</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-    <span class="c1"># plotter.show(auto_close=False)</span>
-    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">Nt</span><span class="p">):</span>
-        <span class="n">ti</span> <span class="o">=</span> <span class="n">t</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
-        <span class="n">g_norm</span> <span class="o">=</span> <span class="n">g_func</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">if</span> <span class="n">g_func</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
-        <span class="n">B_field</span> <span class="o">=</span> <span class="n">compute_field_at_t</span><span class="p">(</span>
-                                <span class="n">wire_actors</span><span class="p">,</span>
-                                <span class="n">obs_positions</span><span class="p">,</span>
-                                <span class="n">L</span><span class="p">,</span> <span class="n">ti</span><span class="p">,</span>
-                                <span class="n">g_norm</span><span class="p">)</span>
-        <span class="n">B_real</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">B_field</span><span class="p">)</span>
-        <span class="n">B_real</span> <span class="o">=</span> <span class="n">B_real</span><span class="o">/</span><span class="n">B_real</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>  <span class="c1"># Normalize for better visualization</span>
-        <span class="c1"># B_real = np.real(B_field * np.exp(1j * omega * t[i]))</span>
-        <span class="c1"># Update field vectors</span>
-        <span class="n">field_arrows</span><span class="p">[</span><span class="s2">"vectors"</span><span class="p">]</span> <span class="o">=</span> <span class="n">B_real</span>
-        <span class="k">if</span> <span class="n">scaled</span><span class="p">:</span>
-            <span class="n">glyphs</span><span class="o">.</span><span class="n">deep_copy</span><span class="p">(</span><span class="n">field_arrows</span><span class="o">.</span><span class="n">glyph</span><span class="p">(</span><span class="n">orient</span><span class="o">=</span><span class="s2">"vectors"</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span><span class="n">factor</span><span class="o">=</span><span class="mf">0.03</span><span class="p">))</span>
-        <span class="k">else</span><span class="p">:</span>    
-            <span class="n">glyphs</span><span class="o">.</span><span class="n">deep_copy</span><span class="p">(</span><span class="n">field_arrows</span><span class="o">.</span><span class="n">glyph</span><span class="p">(</span><span class="n">orient</span><span class="o">=</span><span class="s2">"vectors"</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">factor</span><span class="o">=</span><span class="mf">0.01</span><span class="p">))</span>
-
-        <span class="c1"># Update spin (rotating around transverse field)</span>
-        <span class="n">angle</span> <span class="o">=</span> <span class="n">omega</span> <span class="o">*</span> <span class="n">ti</span>
-        <span class="n">M</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">angle</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">angle</span><span class="p">)])</span>
-        <span class="n">spin_line</span> <span class="o">=</span> <span class="n">pv</span><span class="o">.</span><span class="n">Line</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">M</span><span class="o">*</span><span class="mf">0.001</span><span class="p">)</span>
-        <span class="c1"># spin_actor.mapper.SetInputData(spin_line)</span>
-        <span class="c1"># B1_vector_actor.mapper.SetInputData(pv.Line((0, 0, 0), np.abs(np.sum(B_field, axis=0))))</span>
-        <span class="n">plotter</span><span class="o">.</span><span class="n">write_frame</span><span class="p">()</span>
-    <span class="n">plotter</span><span class="o">.</span><span class="n">export_html</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">anim_name</span><span class="si">}</span><span class="s1">.html'</span><span class="p">)</span>  <span class="c1"># returns a string</span>
-    <span class="n">plotter</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=19701030">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
 <div class="jp-InputArea jp-Cell-inputArea">
 <div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
@@ -7963,36 +7874,7 @@ The integral form of the Biot–Savart law is basically a summation of the contr
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">display</span><span class="p">,</span> <span class="n">HTML</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">pretty_iframe</span><span class="p">(</span><span class="n">src</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"💫 Rotating B1 Field Visualization"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">800</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">600</span><span class="p">):</span>
-    <span class="n">display</span><span class="p">(</span><span class="n">HTML</span><span class="p">(</span><span class="sa">f</span><span class="s2">"""</span>
-<span class="s2">    &lt;div style="border:2px solid #888; border-radius:10px; padding:10px; </span>
-<span class="s2">                box-shadow: 2px 2px 10px #aaa; background-color:#fdfdfd;</span>
-<span class="s2">                text-align:center; max-width:</span><span class="si">{</span><span class="n">width</span><span class="o">+</span><span class="mi">40</span><span class="si">}</span><span class="s2">px; margin: 20px auto;"&gt;</span>
-<span class="s2">        &lt;h3 style="margin-top:0; font-family:Helvetica, sans-serif; color:#333;"&gt;</span>
-<span class="s2">            </span><span class="si">{</span><span class="n">title</span><span class="si">}</span>
-<span class="s2">        &lt;/h3&gt;</span>
-<span class="s2">        &lt;iframe src="</span><span class="si">{</span><span class="n">src</span><span class="si">}</span><span class="s2">" width="</span><span class="si">{</span><span class="n">width</span><span class="si">}</span><span class="s2">" height="</span><span class="si">{</span><span class="n">height</span><span class="si">}</span><span class="s2">" </span>
-<span class="s2">                style="border:none; border-radius:8px; display:inline-block;"&gt;&lt;/iframe&gt;</span>
-<span class="s2">        &lt;p style="font-size:0.9em; color:#555; font-family:monospace; text-align:right; margin:5px 0 0;"&gt;</span>
-<span class="s2">            ↳ Source: &lt;code&gt;</span><span class="si">{</span><span class="n">src</span><span class="si">}</span><span class="s2">&lt;/code&gt;</span>
-<span class="s2">        &lt;/p&gt;</span>
-<span class="s2">    &lt;/div&gt;</span>
-<span class="s2">    """</span><span class="p">))</span>
-
-
-<span class="c1"># Usage:</span>
-<span class="n">pretty_iframe</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">anim_name</span><span class="si">}</span><span class="s2">.html"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Rotating B1 Field Visualization"</span><span class="p">)</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
 <div class="jp-Cell-outputWrapper">
 <div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
 </div>
@@ -8019,30 +7901,7 @@ The integral form of the Biot–Savart law is basically a summation of the contr
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">pretty_gif</span><span class="p">(</span><span class="n">anim_path</span><span class="p">,</span> <span class="n">caption</span><span class="o">=</span><span class="s2">""</span><span class="p">):</span>
-    <span class="n">html</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"""</span>
-<span class="s2">    &lt;div style="text-align: center; margin: 2rem auto;"&gt;</span>
-<span class="s2">        &lt;img src="</span><span class="si">{</span><span class="n">anim_path</span><span class="si">}</span><span class="s2">" alt="</span><span class="si">{</span><span class="n">caption</span><span class="si">}</span><span class="s2">"</span>
-<span class="s2">             style="max-width:100%; height:auto;</span>
-<span class="s2">                    border-radius:8px;</span>
-<span class="s2">                    box-shadow:0 2px 12px rgba(0,0,0,0.1);"&gt;</span>
-<span class="s2">        &lt;p style="font-size:0.9em; color:#555;</span>
-<span class="s2">                  font-family:monospace; margin-top:0.5em;"&gt;</span>
-<span class="s2">            </span><span class="si">{</span><span class="n">caption</span><span class="si">}</span>
-<span class="s2">        &lt;/p&gt;</span>
-<span class="s2">    &lt;/div&gt;</span>
-<span class="s2">    """</span>
-    <span class="n">display</span><span class="p">(</span><span class="n">HTML</span><span class="p">(</span><span class="n">html</span><span class="p">))</span>
-<span class="n">pretty_gif</span><span class="p">(</span><span class="n">anim_name</span><span class="p">)</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
+
 <div class="jp-Cell-outputWrapper">
 <div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
 </div>
