@@ -21,10 +21,6 @@ tags:
   - Complex Field Decomposition
   - B1+
 
-
-head_scripts:
-  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
-
 seo:
   title: "Simulating RF Pulses and Rotating B₁ Fields in MRI with Python and Biot–Savart"
   description: "Explore how time-varying RF fields are generated using birdcage-style coils and phase-controlled excitation in MRI. Learn how to simulate, animate, and analyze rotating B₁⁺ fields, envelope-modulated pulses, and field decomposition using Biot–Savart law and PyVista."
