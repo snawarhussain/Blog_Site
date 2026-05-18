@@ -16,7 +16,151 @@ header:
 ---
 
 
-## Currently
+<style>
+.cv-hero {
+  padding: 1.4rem 1.6rem;
+  margin: 0 0 2rem 0;
+  border: 1px solid rgba(120, 120, 120, 0.18);
+  border-radius: 18px;
+  background:
+    linear-gradient(135deg, rgba(39, 174, 96, 0.10), rgba(41, 128, 185, 0.08)),
+    rgba(255, 255, 255, 0.02);
+}
+
+.cv-hero h2 {
+  margin: 0 0 0.45rem 0;
+  font-size: 1.55rem;
+  letter-spacing: -0.03em;
+}
+
+.cv-subtitle {
+  margin: 0 0 1.2rem 0;
+  max-width: 760px;
+  line-height: 1.55;
+  color: #667085;
+  font-size: 0.98rem;
+}
+
+.cv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.2rem;
+}
+
+.cv-card {
+  padding: 0.85rem 0.95rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(120, 120, 120, 0.16);
+}
+
+.cv-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #7a7a7a;
+  margin-bottom: 0.25rem;
+}
+
+.cv-card strong {
+  display: block;
+  font-size: 0.95rem;
+  color: #1f2937;
+}
+
+.cv-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.8rem 0 1.1rem 0;
+}
+
+.cv-tag {
+  padding: 0.34rem 0.62rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #245b40;
+  background: rgba(39, 174, 96, 0.11);
+  border: 1px solid rgba(39, 174, 96, 0.18);
+}
+
+.cv-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  font-size: 0.88rem;
+}
+
+.cv-links a {
+  color: #2563eb;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cv-links a:hover {
+  text-decoration: underline;
+}
+
+@media (prefers-color-scheme: dark) {
+  .cv-subtitle { color: #a3a3a3; }
+  .cv-card { background: rgba(255, 255, 255, 0.045); }
+  .cv-card strong { color: #f3f4f6; }
+  .cv-label { color: #a1a1aa; }
+  .cv-tag {
+    color: #b7f5cf;
+    background: rgba(39, 174, 96, 0.13);
+  }
+}
+</style>
+
+<section class="cv-hero">
+  <h2>Snawar Hussain</h2>
+
+  <p class="cv-subtitle">
+    PhD researcher working at the intersection of AI, computational imaging,
+    numerical simulation, and physics. I build physics-aware and data-driven
+    methods for modeling complex systems, with broader interests in scientific
+    reinforcement learning, simulation, generative modeling, and computer vision.
+  </p>
+
+  <div class="cv-grid">
+    <div class="cv-card">
+      <div class="cv-label">Currently</div>
+      <strong>PhD candidate in Physics</strong>
+    </div>
+
+    <div class="cv-card">
+      <div class="cv-label">Affiliation</div>
+      <strong>Researcher at Fraunhofer</strong>
+    </div>
+
+    <div class="cv-card">
+      <div class="cv-label">Focus</div>
+      <strong>AI for imaging, simulation, and scientific computing</strong>
+    </div>
+  </div>
+
+  <div class="cv-tags">
+    <span class="cv-tag">Computational MRI</span>
+    <span class="cv-tag">Deep Learning</span>
+    <span class="cv-tag">Generative Modeling</span>
+    <span class="cv-tag">Computer Vision</span>
+    <span class="cv-tag">Numerical Simulation</span>
+    <span class="cv-tag">Image Processing</span>
+    <span class="cv-tag">Scientific ML</span>
+    <span class="cv-tag">MR Physics</span>
+  </div>
+
+  <div class="cv-links">
+    <a href="mailto:sanawar.hussain18@gmail.com">Email</a>
+    <a href="https://linkedin.com/in/snawarhussain">LinkedIn</a>
+    <a href="https://github.com/snawarhussain">GitHub</a>
+  </div>
+</section>
+
+<!-- ## Currently
 <div style="font-size: 0.9em; font-weight: bold; color: #99d98c; margin-bottom: 20px;">
     📘 Pursuing my PhD in Computational MRI
 </div>
@@ -49,10 +193,116 @@ header:
 </div>
 <div style="font-size: 0.7; font-weight: bold; color: #d35400; margin-bottom: 10px;">
     💼 GitHub: <a href="https://github.com/snawarhussain" style="color: #d35400;">GitHub Profile</a>
-</div>
+</div> -->
 
 
-## Education/Experience
+<style>
+.cv-section {
+  margin: 2rem 0;
+}
+
+.cv-section h2 {
+  margin-bottom: 1rem;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+}
+
+.cv-timeline {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.cv-item {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 1rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid rgba(120, 120, 120, 0.16);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.cv-year {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #2563eb;
+  white-space: nowrap;
+}
+
+.cv-role {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.cv-place {
+  margin: 0.18rem 0 0.35rem 0;
+  font-size: 0.9rem;
+  color: #667085;
+}
+
+.cv-desc {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: #475467;
+}
+
+.cv-pub-card {
+  padding: 1rem 1.1rem;
+  border: 1px solid rgba(120, 120, 120, 0.16);
+  border-radius: 16px;
+  background:
+    linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(39, 174, 96, 0.07)),
+    rgba(255, 255, 255, 0.35);
+}
+
+.cv-pub-card p {
+  margin: 0 0 0.65rem 0;
+  color: #667085;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.cv-pub-card a {
+  color: #2563eb;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.cv-pub-card a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .cv-item {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .cv-item,
+  .cv-pub-card {
+    background: rgba(255, 255, 255, 0.045);
+  }
+
+  .cv-role {
+    color: #f3f4f6;
+  }
+
+  .cv-place,
+  .cv-desc,
+  .cv-pub-card p {
+    color: #a3a3a3;
+  }
+}
+</style>
+
+
+
+<!-- ## Education/Experience
 
 
 `2022 - 2023`
@@ -74,14 +324,349 @@ __National University of Sciences and Technology__
 ## Publications
 
  [Google Scholar](https://scholar.google.com/citations?user=XSaVXeoAAAAJ&hl=en)
-
+ -->
 <!--- ### Patents
 
 `2012`
 Infinitesimal calculus for solutions to physics problems, [SMBC](http://www.techdirt.com/articles/20121011/09312820678/if-patents-had-been-around-time-newton.shtml) patent 001
 
 --->
-## Projects
+
+<style>
+.projects-section {
+  margin: 2.2rem 0;
+}
+
+.projects-intro {
+  max-width: 760px;
+  margin: 0 0 1.2rem 0;
+  color: #667085;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.project-card {
+  overflow: hidden;
+  border: 1px solid rgba(120, 120, 120, 0.16);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.project-card.featured {
+  grid-column: 1 / -1;
+  background:
+    linear-gradient(135deg, rgba(37, 99, 235, 0.09), rgba(39, 174, 96, 0.08)),
+    rgba(255, 255, 255, 0.38);
+}
+
+.project-body {
+  padding: 1rem 1.1rem 1.1rem 1.1rem;
+}
+
+.project-eyebrow {
+  margin-bottom: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #2563eb;
+}
+
+.project-title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 750;
+  color: #1f2937;
+  line-height: 1.3;
+}
+
+.project-meta {
+  margin: 0.35rem 0 0.65rem 0;
+  font-size: 0.84rem;
+  color: #667085;
+}
+
+.project-desc {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: #475467;
+}
+
+.project-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.85rem;
+}
+
+.project-tag {
+  padding: 0.28rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 650;
+  color: #245b40;
+  background: rgba(39, 174, 96, 0.11);
+  border: 1px solid rgba(39, 174, 96, 0.16);
+}
+
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-top: 0.9rem;
+  font-size: 0.86rem;
+}
+
+.project-links a {
+  color: #2563eb;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.project-links a:hover {
+  text-decoration: underline;
+}
+
+.project-media {
+  width: 100%;
+  max-height: 260px;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(120, 120, 120, 0.12);
+  background: rgba(120, 120, 120, 0.06);
+}
+
+.project-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.project-media.small img {
+  max-height: 240px;
+  object-fit: cover;
+}
+
+@media (prefers-color-scheme: dark) {
+  .projects-intro,
+  .project-meta,
+  .project-desc {
+    color: #a3a3a3;
+  }
+
+  .project-card {
+    background: rgba(255, 255, 255, 0.045);
+  }
+
+  .project-title {
+    color: #f3f4f6;
+  }
+
+  .project-tag {
+    color: #b7f5cf;
+    background: rgba(39, 174, 96, 0.13);
+  }
+}
+</style>
+
+<section class="projects-section">
+  <h2>Selected Projects</h2>
+
+  <p class="projects-intro">
+    Selected research and engineering projects across computational MRI,
+    AI-assisted imaging, computer vision, representation learning, and biomedical image analysis.
+  </p>
+
+  <div class="project-grid">
+
+    <article class="project-card featured">
+      <div class="project-body">
+        <div class="project-eyebrow">Fraunhofer MEVIS · U Bremen Research Alliance</div>
+        <h3 class="project-title">KIMBI: AI-Supported Intelligent Magnetic Resonance Imaging</h3>
+        <p class="project-meta">MRI simulation · gammaSTAR compatibility · sequence development · scientific computing</p>
+
+        <p class="project-desc">
+          Contributed to the KIMBI project in the context of Fraunhofer MEVIS and the U Bremen Research Alliance.
+          My work focused on MRI simulation components compatible with gammaSTAR, a vendor-agnostic MR sequence
+          development framework, supporting the connection between executable sequence descriptions, simulation,
+          and AI-assisted imaging workflows.
+        </p>
+
+        <div class="project-tags">
+          <span class="project-tag">Computational MRI</span>
+          <span class="project-tag">MRI Simulation</span>
+          <span class="project-tag">gammaSTAR</span>
+          <span class="project-tag">Sequence Modeling</span>
+          <span class="project-tag">Scientific ML</span>
+        </div>
+
+        <div class="project-links">
+          <a href="https://www.bremen-research.de/en/activities/artificial-intelligence/ai-center-for-health-care/kimbi">
+            Project Page
+          </a>
+        </div>
+      </div>
+    </article>
+
+    <article class="project-card">
+      <div class="project-media">
+        <img src="/assets/robust.png" alt="ROBUST project preview">
+      </div>
+
+      <div class="project-body">
+        <div class="project-eyebrow">Behavior Analysis</div>
+        <h3 class="project-title">ROBUST: Rodent Observable Behavior Understanding and Study Toolkit</h3>
+        <p class="project-meta">Self-supervised learning · VAE · HMM clustering</p>
+
+        <p class="project-desc">
+          A toolkit for unsupervised behavior analysis of rats using self-supervised representation learning
+          with variational autoencoders and Hidden Markov Model based behavioral state clustering.
+        </p>
+
+        <div class="project-tags">
+          <span class="project-tag">Representation Learning</span>
+          <span class="project-tag">Generative Modeling</span>
+          <span class="project-tag">Behavior Analysis</span>
+        </div>
+
+        <div class="project-links">
+          <a href="https://snawarhussain.github.io/robust_showcase/">Project Page</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="project-card">
+      <div class="project-media small">
+        <img src="/assets/3D_pose_pipeline.png" alt="2D to 3D pose estimation workflow">
+      </div>
+
+      <div class="project-body">
+        <div class="project-eyebrow">Computer Vision</div>
+        <h3 class="project-title">2D/3D Pose Estimation</h3>
+        <p class="project-meta">Multi-view geometry · triangulation · motion analysis</p>
+
+        <p class="project-desc">
+          Developed a multi-view pose estimation workflow that reconstructs 3D pose from multiple 2D camera views
+          using geometric triangulation and camera-view correspondence.
+        </p>
+
+        <div class="project-tags">
+          <span class="project-tag">Pose Estimation</span>
+          <span class="project-tag">Computer Vision</span>
+          <span class="project-tag">3D Reconstruction</span>
+        </div>
+
+        <div class="project-links">
+          <a href="/assets/pose_est.gif">View Results</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="project-card">
+      <div class="project-media small">
+        <img src="/assets/dilunet_results.jpg" alt="Retinal blood vessel segmentation results">
+      </div>
+
+      <div class="project-body">
+        <div class="project-eyebrow">Biomedical Image Analysis</div>
+        <h3 class="project-title">Retinal Blood Vessel Segmentation</h3>
+        <p class="project-meta">U-Net · medical image segmentation · retinal imaging</p>
+
+        <p class="project-desc">
+          Implemented a U-Net based segmentation pipeline for retinal blood vessel extraction, including model
+          training, evaluation, and qualitative visualization of segmentation results.
+        </p>
+
+        <div class="project-tags">
+          <span class="project-tag">U-Net</span>
+          <span class="project-tag">Segmentation</span>
+          <span class="project-tag">Medical Imaging</span>
+        </div>
+
+        <div class="project-links">
+          <a href="https://github.com/snawarhussain/segmentationUnet">Code</a>
+        </div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+
+<section class="cv-section">
+  <h2>Education & Research Experience</h2>
+
+  <div class="cv-timeline">
+
+    <div class="cv-item">
+      <div class="cv-year">2023 — Present</div>
+      <div>
+        <p class="cv-role">PhD Candidate in Physics</p>
+        <p class="cv-place">Fraunhofer MEVIS / University of Bremen</p>
+        <p class="cv-desc">
+          Working on physics-based simulation, AI-assisted computational imaging,
+          MRI sequence modeling, and efficient numerical methods for scientific computing.
+        </p>
+      </div>
+    </div>
+
+    <div class="cv-item">
+      <div class="cv-year">2022 — 2023</div>
+      <div>
+        <p class="cv-role">Research Scholar in Computer Science</p>
+        <p class="cv-place">Zhejiang University</p>
+        <p class="cv-desc">
+          Research experience in machine learning, computer vision, representation learning.
+        </p>
+      </div>
+    </div>
+
+    <div class="cv-item">
+      <div class="cv-year">2019 — 2022</div>
+      <div>
+        <p class="cv-role">M.Sc. in Control Science and Engineering</p>
+        <p class="cv-place">Central South University</p>
+        <p class="cv-desc">
+          Focused on intelligent systems, pattern recognition, machine learning,
+          and computational methods for biomedical imaging and image processing.
+        </p>
+      </div>
+    </div>
+
+    <div class="cv-item">
+      <div class="cv-year">2015 — 2019</div>
+      <div>
+        <p class="cv-role">B.Sc. in Mechatronics Engineering</p>
+        <p class="cv-place">National University of Sciences and Technology</p>
+        <p class="cv-desc">
+          Foundation in robotics, embedded systems, control,
+          electronics, and engineering computation.
+        </p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="cv-section">
+  <h2>Publications</h2>
+
+  <div class="cv-pub-card">
+    <p>
+      My research contributions span across simulation, computational imaging, scientific machine learning, and computer vision.
+    </p>
+    <a href="https://scholar.google.com/citations?user=XSaVXeoAAAAJ&hl=en">
+      View Google Scholar
+    </a>
+  </div>
+</section>
+<!-- ## Projects
 
 __ROBUST: Rodent Observable Behavior Understanding and Study Toolkit__
 
@@ -112,4 +697,4 @@ __Retinal Blood Vessel Segmentation__
 
 > Results
 
-<img src="/assets/dilunet_results.jpg" width="520" height="360"/>
+<img src="/assets/dilunet_results.jpg" width="520" height="360"/> -->
