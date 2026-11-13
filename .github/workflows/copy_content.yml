@@ -4,6 +4,13 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build-and-deploy:
@@ -11,7 +18,7 @@ jobs:
     
     steps:
     - name: Checkout private repo code
-      uses: actions/checkout@v2
+      uses: actions/checkout@v4
       
     - name: Set up Ruby
       uses: ruby/setup-ruby@v1
@@ -26,22 +33,29 @@ jobs:
         bundle install
         bundle exec jekyll build
     
+    - name: Assemble room and Jekyll portfolio
+      run: bash scripts/assemble-pages.sh _site
+
     - name: Checkout public repo
-      uses: actions/checkout@v2
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      uses: actions/checkout@v4
       with:
         repository: snawarhussain/BigBlunders
         token: ${{ secrets.PUBLIC_REPO_ACCESS_TOKEN }}
         path: BigBlunders
 
     - name: Copy static files to public repo
-      run: cp -R _site/* BigBlunders/
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      run: cp -R _site/. BigBlunders/
       
     - name: Commit and push to public repo
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
       run: |
         cd  BigBlunders
         git config user.name "GitHub Actions"
         git config user.email "github-actions@example.com"
         git add .
+        if git diff --cached --quiet; then exit 0; fi
         git commit -m "Update static site"
         git push
 
