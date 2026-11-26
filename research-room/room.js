@@ -11,6 +11,8 @@ import {stops, steamOrigin} from './desk-layout.js';
 import {createBookPages} from './book-pages.js';
 import {mountMonitorWindows, gammaURL} from './monitor-windows.js';
 import {drawSteam} from './steam.js';
+import {createStudio} from './studio.js';
+import {floorContacts} from './floor-shadows.js';
 
 const $ = (id) => document.getElementById(id);
 const viewport = $('viewport');
@@ -23,16 +25,16 @@ const paperTurn = $('paper-turn');
 const bookPages = createBookPages(() => { redraw = true; });
 const windows = mountMonitorWindows(() => back.click());
 const orbit = $('orbit');
+const pan = $('pan');
+const intro = $('intro');
+const retry = $('retry');
+const home = $('home');
+const progress = $('room-progress');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = matchMedia('(max-width: 730px)');
 const clamp = (value, lo, hi) => Math.max(lo, Math.min(hi, value));
 const ease = (t) => t * t * (3 - 2 * t);
-const stopKeys = ['Plane_Screen.001_0', 'Plane_Screen.002_0', 'Plane_Screen.001_0'];
-const chapters = [
-  ['Workspace', 'The research desk', 'I’m Snawar. Explore my MRI research from the screens on my desk.', 'Open desktop'],
-  ['Simulation', 'MRI simulation', 'Watch the FLASH sequence alongside GammaSTAR.', 'Open ultrawide'],
-  ['Projects', 'Research projects', 'Open the Echo Pathway site or browse my portfolio from the desktop.', 'Open desktop'],
-];
+const chapters = ['Desk', 'Simulation', 'Projects'];
 const lastStop = chapters.length - 1;
 const deskProps = createDeskProps();
 deskProps.update();
@@ -46,11 +48,12 @@ const spots = Object.entries({...geometry, ...inspect}).map(([key, coords]) => {
   const center = a.clone().add(b).add(c).add(d).multiplyScalar(.25);
   const normal = down.clone().cross(across).normalize();
   const screen = geometry[key] ? createSplitScreen(key, across.length() / down.length(), () => { redraw = true; }, windows.open) : null;
-  const title = screen?.title ?? labels[key];
+  const title = screen ? (key === 'Plane_Screen.001_0' ? 'Portrait desktop' : 'Ultrawide monitor') :
+    labels[key].replace(/^./, char => char.toUpperCase());
   const marker = document.createElement('button');
   marker.className = 'marker';
   marker.hidden = true;
-  marker.title = title;
+  marker.dataset.label = title;
   marker.setAttribute('aria-label', (key === 'Thesis' ? 'Open ' : 'Inspect ') + title);
   marker.onclick = () => openScreen(key);
   $('markers').append(marker);
@@ -64,7 +67,6 @@ let active = null;
 let previousFocus;
 let scrolling = 0;
 let renderedScroll = 0;
-let chapter = -1;
 let free = false;
 let yaw = 0, pitch = 0;
 let lookYaw = 0, lookPitch = 0;
@@ -72,40 +74,53 @@ let focusYaw = 0, focusPitch = 0, lookFocusYaw = 0, lookFocusPitch = 0;
 let focusZoom = 1, lookFocusZoom = 1;
 let wideOpened = false;
 let zoom = 1, lookZoom = 1;
+let panX = 0, panY = 0, lookPanX = 0, lookPanY = 0;
+let panning = false;
 let returning = false;
 let previousFrameTime;
 let ready = false;
 let size = {width: 1, height: 1};
 
-chapters.forEach(([label], i) => {
+function loading(status, value) {
+  if ($('loader-status').textContent !== status) $('loader-status').textContent = status;
+  if (value === undefined) progress.removeAttribute('value');
+  else progress.value = value;
+  $('loader-percent').textContent = value === undefined ? '' : value + '%';
+}
+
+function showRoom() {
+  intro.classList.add('leaving');
+  intro.inert = true;
+  if (motion.matches) intro.hidden = true;
+  else window.setTimeout(() => { intro.hidden = true; }, 220);
+  document.body.classList.remove('intro-open');
+  room.inert = false;
+  room.removeAttribute('aria-hidden');
+  orbit.hidden = !view.live;
+  onResize();
+}
+
+retry.onclick = () => location.reload();
+
+home.onclick = (event) => {
+  event.preventDefault();
+  if (!ready) return;
+  if (active) closeScreen();
+  if (free) toggleOrbit();
+  yaw = pitch = 0;
+  scrolling = 0;
+  tour.scrollTop = 0;
+};
+
+chapters.forEach((label) => {
   const section = document.createElement('section');
   section.setAttribute('aria-label', label);
   tour.append(section);
-  const button = document.createElement('button');
-  button.textContent = label;
-  button.onclick = () => {
-    if (free) toggleOrbit();
-    tour.scrollTo({top: i * tour.clientHeight, behavior: motion.matches ? 'instant' : 'smooth'});
-  };
-  $('navigation').append(button);
 });
-
-function describeChapter(index) {
-  if (chapter === index) return;
-  chapter = index;
-  const [label, title, description, action] = chapters[index];
-  $('counter').textContent = label;
-  $('heading').textContent = title;
-  $('description').textContent = description;
-  $('detail').textContent = action;
-  $('detail').onclick = () => openScreen(stopKeys[index]);
-  [...$('navigation').children].forEach((button, i) => button.setAttribute('aria-current', String(i === index)));
-}
 
 tour.addEventListener('scroll', () => {
   scrolling = clamp(tour.scrollTop / Math.max(1, tour.clientHeight), 0, lastStop);
 }, {passive: true});
-describeChapter(0);
 
 function toggleOrbit() {
   if (!view?.live || active) return;
@@ -113,16 +128,23 @@ function toggleOrbit() {
   if (!free) {
     yaw = pitch = 0;
     zoom = 1;
+    panX = panY = 0;
+    panning = false;
+    pan.setAttribute('aria-pressed', 'false');
   }
   room.classList.toggle('orbit', free);
+  pan.hidden = !free;
   orbit.setAttribute('aria-pressed', String(free));
   orbit.textContent = free ? 'Return to tour' : 'Free orbit';
-  $('hint').textContent = free ? 'Drag to look around · Scroll to zoom' : 'Scroll to move · Drag to look around';
   redraw = true;
 }
 orbit.onclick = toggleOrbit;
+pan.onclick = () => {
+  panning = !panning;
+  pan.setAttribute('aria-pressed', String(panning));
+};
 
-const overlays = [tour, $('markers'), document.querySelector('.story'), $('navigation'), orbit];
+const overlays = [tour, $('markers'), orbit, pan];
 function openScreen(key) {
   if (!ready || active || returning || !byKey.has(key)) return;
   previousFocus = document.activeElement;
@@ -143,7 +165,7 @@ function openScreen(key) {
   viewport.tabIndex = 0;
   viewport.setAttribute('aria-label', active.title + '. Drag to look around. Click outside or press Escape to return.');
   view.focus(active);
-  viewport.focus({preventScroll: true});
+  back.focus({preventScroll: true});
   redraw = true;
 }
 
@@ -164,12 +186,18 @@ function finishedReturning() {
   returning = false;
   room.classList.remove('screen-focus');
   overlays.forEach((node) => { node.inert = false; });
-  previousFocus?.focus({preventScroll: true});
+  if (!document.body.classList.contains('intro-open')) previousFocus?.focus({preventScroll: true});
 }
 
 back.onclick = closeScreen;
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && active) back.click();
+  else if (event.target === tour && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp'].includes(event.key)) {
+    event.preventDefault();
+    const step = ['ArrowDown','PageDown'].includes(event.key) ? 1 : -1;
+    const target = clamp(Math.round(scrolling) + step, 0, lastStop);
+    tour.scrollTop = target * tour.clientHeight;
+  }
   else if (['Thesis','Notebook'].includes(active?.key) && ['ArrowLeft','ArrowRight'].includes(event.key)) {
     event.preventDefault();
     bookPages.step(event.key === 'ArrowRight' ? 1 : -1);
@@ -185,13 +213,8 @@ new ResizeObserver(onResize).observe(viewport);
 onResize();
 
 function updateMarker(spot, x, y, visible) {
-  const story = document.querySelector('.story');
-  const base = room.getBoundingClientRect();
-  const box = story.getBoundingClientRect();
-  const covered = !free && x + base.left > box.left && x + base.left < box.right &&
-    y + base.top > box.top && y + base.top < box.bottom;
-  spot.marker.hidden = !!active || returning || covered || !visible ||
-    x < 13 || x > size.width - 13 || y < 13 || y > size.height - 48;
+  spot.marker.hidden = !!active || returning || !visible ||
+    x < 24 || x > size.width - 24 || y < 24 || y > size.height - 24;
   spot.marker.style.left = x + 'px';
   spot.marker.style.top = y + 'px';
 }
@@ -202,17 +225,23 @@ function hitFromEvent(event) {
 }
 
 let drag;
+viewport.addEventListener('contextmenu', (event) => {
+  if (free && !active) event.preventDefault();
+});
 for (const surface of [tour, viewport]) {
   surface.addEventListener('pointerdown', (event) => {
-    if (!ready || returning || event.button !== 0 || event.target === back) return;
-    drag = {id: event.pointerId, x: event.clientX, y: event.clientY, startX: event.clientX, startY: event.clientY, moved: false};
+    if (!ready || returning || drag || event.target === back) return;
+    const panDrag = free && !active && (panning || event.shiftKey || event.button === 1 || event.button === 2);
+    if (event.button !== 0 && !(panDrag && (event.button === 1 || event.button === 2))) return;
+    if (event.button !== 0) event.preventDefault();
+    drag = {id: event.pointerId, x: event.clientX, y: event.clientY, startX: event.clientX, startY: event.clientY, moved: false, pan: panDrag};
     surface.setPointerCapture(event.pointerId);
   });
   surface.addEventListener('pointermove', (event) => {
     if (drag?.id !== event.pointerId) {
       if (ready && !returning) {
         const hit = hitFromEvent(event);
-        surface.style.cursor = active ? (hit?.spot === active && active.screen?.hit(hit.u, hit.v) ? 'pointer' : 'grab') : (hit ? 'pointer' : 'grab');
+        surface.style.cursor = free && !active && (panning || event.shiftKey) ? 'move' : active ? (hit?.spot === active && active.screen?.hit(hit.u, hit.v) ? 'pointer' : 'grab') : (hit ? 'pointer' : 'grab');
       }
       return;
     }
@@ -226,6 +255,11 @@ for (const surface of [tour, viewport]) {
       focusYaw = clamp(focusYaw - dx * .0014, -.085, .085);
       focusPitch = clamp(focusPitch - dy * .0014, -.065, .065);
       redraw = true;
+    } else if (drag.pan) {
+      const gain = clamp(lookZoom * 3 / Math.max(1, size.height), .0008, .009);
+      panX = clamp(panX - dx * gain, -1.65, 1.65);
+      panY = clamp(panY + dy * gain, -.85, .85);
+      redraw = true;
     } else {
       const gain = free ? .004 : .0028;
       yaw = clamp(yaw - dx * gain, free ? -1.4 : -.48, free ? 1.4 : .48);
@@ -235,7 +269,7 @@ for (const surface of [tour, viewport]) {
   });
   surface.addEventListener('pointerup', (event) => {
     if (drag?.id !== event.pointerId) return;
-    const clicked = !drag.moved;
+    const clicked = !drag.moved && !drag.pan;
     drag = null;
     if (!clicked || returning) return;
     const hit = hitFromEvent(event);
@@ -250,7 +284,7 @@ for (const surface of [tour, viewport]) {
   surface.addEventListener('pointercancel', () => { drag = null; });
 }
 viewport.addEventListener('dblclick', () => { if (active) back.click(); });
-let wheelLast = -Infinity, wheelDirection = 0;
+let wheelLast = -Infinity;
 room.addEventListener('wheel', (event) => {
   if (!ready || event.ctrlKey) return;
   const delta = event.deltaY * ([1, 16, size.height][event.deltaMode] ?? 1);
@@ -269,9 +303,9 @@ room.addEventListener('wheel', (event) => {
   } else if (!returning) {
     const now = performance.now();
     const direction = Math.sign(delta);
-    const newGesture = now - wheelLast > (event.deltaMode === 0 ? 190 : 115) || direction !== wheelDirection;
+    const gestureGap = event.deltaMode === 0 ? 160 : 90;
+    const newGesture = now - wheelLast >= gestureGap;
     wheelLast = now;
-    wheelDirection = direction;
     if (!newGesture) return;
     const target = clamp(Math.round(scrolling) + direction, 0, lastStop);
     scrolling = target;
@@ -284,13 +318,13 @@ function reflectionMap() {
   canvas.width = 512;
   canvas.height = 256;
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#161921';
+  ctx.fillStyle = '#21252d';
   ctx.fillRect(0, 0, 512, 256);
-  for (const [x,y,w,h] of [[36,62,118,24],[307,89,54,74]]) {
+  for (const [x,y,w,h,color] of [[36,62,118,24,'#e6d3bc'],[307,89,54,74,'#bfcfe0']]) {
     const gradient = ctx.createRadialGradient(x+w/2,y+h/2,0,x+w/2,y+h/2,Math.max(w,h)*.65);
-    gradient.addColorStop(0, '#bfc9db');
+    gradient.addColorStop(0, color);
     gradient.addColorStop(.55, '#4f5968');
-    gradient.addColorStop(1, '#171b24');
+    gradient.addColorStop(1, '#21252d');
     ctx.fillStyle = gradient;
     ctx.fillRect(x - 22, y - 23, w + 44, h + 46);
   }
@@ -307,9 +341,9 @@ async function createLiveView() {
   const renderer = new WebGLRenderer({antialias: true, alpha: true, powerPreference: 'high-performance'});
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ToneMapping;
-  renderer.toneMappingExposure = .81;
+  renderer.toneMappingExposure = .85;
   scene.background = null;
-  const sun = new DirectionalLight(0xffead4, 2.18);
+  const sun = new DirectionalLight(0xffe6ce, 2.28);
   sun.position.set(-1.9, 4, 3.8);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.autoUpdate = false;
@@ -321,22 +355,34 @@ async function createLiveView() {
   sun.shadow.bias = -.00035;
   sun.shadow.radius = 5;
   sun.shadow.intensity = .46;
-  const fill = new DirectionalLight(0xf6f8ff, .74);
+  const fill = new DirectionalLight(0xe4eeff, .69);
   fill.position.set(4, 3, -3);
-  scene.add(sun, fill, new AmbientLight(0xffffff, .52));
-  const {scene: model} = await new GLTFLoader().loadAsync(new URL('./assets/workstation.glb', import.meta.url).href);
-  scene.add(model);
+  scene.add(sun, fill, new AmbientLight(0xf2f5ff, .40));
+  const {scene: model} = await new GLTFLoader().loadAsync(
+    new URL('./assets/workstation.glb', import.meta.url).href,
+    ({loaded, total, lengthComputable}) => {
+      if (!lengthComputable || !total) return;
+      const percent = Math.min(100, Math.floor(100 * loaded / total));
+      loading(percent === 100 ? 'Loading the object textures…' : 'Downloading the desk model…', percent === 100 ? undefined : percent);
+    },
+  );
+  scene.add(model, createStudio());
   model.updateMatrixWorld(true);
-  const anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 12);
+  const anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 16);
   model.traverse((object) => {
-    if (object.isMesh) {
-      object.castShadow = !object.name.startsWith('Studio');
-      object.receiveShadow = true;
-      if (object.name === 'Studio side wall') object.material.side = 2;
+    if (!object.isMesh) return;
+    if (object.name.startsWith('Studio')) {
+      object.visible = false;
+      return;
     }
-    if (object.isMesh && object.material.map) {
-      object.material.map.anisotropy = anisotropy;
-      object.material.map.needsUpdate = true;
+    const material = object.material;
+    const bakedLighting = material.userData.bakedLighting === true;
+    object.castShadow = true;
+    object.receiveShadow = !bakedLighting;
+    if (bakedLighting) material.toneMapped = false;
+    if (material.map) {
+      material.map.anisotropy = anisotropy;
+      material.map.needsUpdate = true;
     }
   });
   const envMap = reflectionMap();
@@ -363,29 +409,40 @@ async function createLiveView() {
     return changed.length > 0;
   };
   const shadowCanvas = document.createElement('canvas');
-  shadowCanvas.width = 256;
-  shadowCanvas.height = 128;
+  shadowCanvas.width = 512;
+  shadowCanvas.height = 256;
   const shadowCtx = shadowCanvas.getContext('2d');
-  const contacts = [[128,48,121,39,.09],[54,98,45,24,.10],[221,63,38,22,.09]];
-  for (const [x,y,w,h,alpha] of contacts) {
-    shadowCtx.save();
-    shadowCtx.translate(x,y);
-    shadowCtx.scale(w,h);
-    const shadow = shadowCtx.createRadialGradient(0,0,0,0,0,1);
-    shadow.addColorStop(0, `rgba(79,62,49,${alpha})`);
-    shadow.addColorStop(1, 'rgba(79,62,49,0)');
-    shadowCtx.fillStyle = shadow;
-    shadowCtx.fillRect(-1,-1,2,2);
-    shadowCtx.restore();
+  const shadowPixels = shadowCtx.createImageData(shadowCanvas.width, shadowCanvas.height);
+  const shadowWidth = 3.5, shadowDepth = 1.88, shadowCenterZ = .38;
+  const footprints = [
+    [0, .14, 1.05, .43, .14, 0],
+    [-.98, .83, .4, .31, .16, 0],
+    [1.42, -.07, .19, .14, .15, 0],
+    ...floorContacts,
+  ];
+  for (let row = 0; row < shadowCanvas.height; row++) {
+    const z = shadowCenterZ + ((row + .5) / shadowCanvas.height - .5) * shadowDepth;
+    for (let col = 0; col < shadowCanvas.width; col++) {
+      const x = ((col + .5) / shadowCanvas.width - .5) * shadowWidth;
+      let transmission = 1;
+      for (const [cx, cz, width, depth, opacity, halfLength] of footprints) {
+        const dx = (x - cx) / width;
+        const dz = Math.max(0, Math.abs(z - cz) - halfLength) / depth;
+        transmission *= 1 - opacity * Math.exp(-dx * dx - dz * dz);
+      }
+      const offset = (row * shadowCanvas.width + col) * 4;
+      shadowPixels.data.set([55, 60, 69, 255 * (1 - transmission)], offset);
+    }
   }
+  shadowCtx.putImageData(shadowPixels, 0, 0);
   const shadowTexture = new Texture(shadowCanvas);
   shadowTexture.colorSpace = SRGBColorSpace;
   shadowTexture.needsUpdate = true;
-  const shadowPlane = new Mesh(new PlaneGeometry(2.77,1.74), new MeshBasicMaterial({
+  const shadowPlane = new Mesh(new PlaneGeometry(shadowWidth, shadowDepth), new MeshBasicMaterial({
     map: shadowTexture, transparent: true, depthWrite: false, toneMapped: false,
   }));
   shadowPlane.rotation.x = -Math.PI / 2;
-  shadowPlane.position.set(0,.001,.25);
+  shadowPlane.position.set(0, .001, shadowCenterZ);
   scene.add(shadowPlane);
 
   const steamCanvas = document.createElement('canvas');
@@ -459,6 +516,7 @@ async function createLiveView() {
   const basePos = new Vector3();
   const baseQuat = new Quaternion();
   const offset = new Vector3();
+  const panOffset = new Vector3();
   let approach;
   let lastVisibility = 0;
   let updateOcclusion = true;
@@ -479,23 +537,43 @@ async function createLiveView() {
     pivot.copy(basePos).addScaledVector(cameraDirection, basePos.distanceTo(roomCenter));
     rotation.setFromAxisAngle(worldUp, lookYaw);
     right.copy(localRight).applyQuaternion(baseQuat).applyQuaternion(rotation);
-    pitchRotation.setFromAxisAngle(right, lookPitch);
+    offset.copy(basePos).sub(pivot);
+    // Keep the eye above the floor at every zoom level. Limit the angle
+    // before rotating so the camera stays pointed at the same pivot.
+    const distance = Math.min(offset.length() * lookZoom, 6.5 - Math.hypot(pivot.x, pivot.z));
+    const elevation = Math.asin(offset.y / offset.length());
+    const minElevation = Math.asin(clamp((.36 - pivot.y) / distance, -1, 1));
+    pitchRotation.setFromAxisAngle(right, Math.min(lookPitch, elevation - minElevation));
     rotation.premultiply(pitchRotation);
-    offset.copy(basePos).sub(pivot).applyQuaternion(rotation).multiplyScalar(lookZoom);
+    offset.applyQuaternion(rotation).setLength(distance);
     basePos.copy(pivot).add(offset);
     baseQuat.premultiply(rotation);
+    panOffset.set(lookPanX, lookPanY, 0).applyQuaternion(baseQuat);
+    if (basePos.y + panOffset.y < .36) panOffset.y = .36 - basePos.y;
+    basePos.add(panOffset);
+    const radius = Math.hypot(basePos.x, basePos.z);
+    if (radius > 6.5) {
+      basePos.x *= 6.5 / radius;
+      basePos.z *= 6.5 / radius;
+    }
   }
 
-  function monitorPose(spot, position, quaternion) {
+  function focusPose(spot, position, quaternion) {
     const across = spot.key === 'Thesis' ? spread[1].clone().sub(spread[0]) : spot.across;
     const center = spot.key === 'Thesis' ? spread[0].clone().lerp(spread[2], .5) : spot.center;
     const normal = spot.normal.clone();
-    if (normal.dot(camera.position.clone().sub(center)) < 0) normal.negate();
+    const flat = spot.key === 'Thesis' || spot.key === 'Notebook';
+    const facing = spot.screen ? normal.dot(camera.position.clone().sub(center)) : flat ? normal.y : normal.z;
+    if (facing < 0) normal.negate();
     const fov = narrow.matches ? 47 : 28;
-    const fit = Math.max(spot.down.length() / (spot.screen ? .77 : .62), across.length() / (camera.aspect * (spot.screen ? .87 : .74)));
+    const heightShare = spot.screen ? .77 : flat ? .47 : .43;
+    const widthShare = spot.screen ? .87 : flat ? .60 : .56;
+    const fit = Math.max(spot.down.length() / heightShare, across.length() / (camera.aspect * widthShare));
     const distance = Math.max(.10, fit / (2 * Math.tan(fov * Math.PI / 360)));
     sample.up.copy(spot.down).normalize().negate();
-    normal.applyAxisAngle(sample.up, lookFocusYaw).applyAxisAngle(across.clone().normalize(), lookFocusPitch);
+    const yaw = lookFocusYaw + (spot.screen ? 0 : flat ? .19 : -.23);
+    const pitch = lookFocusPitch + (spot.screen ? 0 : flat ? .54 : -.21);
+    normal.applyAxisAngle(sample.up, yaw).applyAxisAngle(across.clone().normalize(), pitch);
     sample.position.copy(center).addScaledVector(normal, distance * lookFocusZoom);
     sample.lookAt(center);
     position.copy(sample.position);
@@ -556,7 +634,7 @@ async function createLiveView() {
     if (approach) {
       const t = motion.matches ? 1 : clamp((time - approach.start) / 850, 0, 1);
       const fraction = ease(t);
-      if (approach.spot) monitorPose(approach.spot, approach.to, approach.target);
+      if (approach.spot) focusPose(approach.spot, approach.to, approach.target);
       else { approach.to.copy(basePos); approach.target.copy(baseQuat); }
       camera.position.lerpVectors(approach.from, approach.to, fraction);
       camera.quaternion.slerpQuaternions(approach.rotation, approach.target, fraction);
@@ -615,6 +693,7 @@ async function initialize() {
     view = await createLiveView();
   } catch (error) {
     console.info('Using rendered room views', error.message);
+    loading('Preparing the rendered tour…');
     const {createRenderedView} = await import('./rendered-view.js');
     view = await createRenderedView({viewport, spots, byKey, deskProps, size: () => size,
       state: () => ({progress: renderedScroll, yaw: lookYaw, pitch: lookPitch, focusYaw: lookFocusYaw, focusPitch: lookFocusPitch, focusZoom: lookFocusZoom, active, returning}),
@@ -625,17 +704,21 @@ async function initialize() {
   $('load').hidden = view.live;
   $('load').textContent = 'Rendered tour';
   $('load').title = 'Live 3D is unavailable in this browser. You can still inspect the desk and use the screens.';
-  orbit.hidden = !view.live;
   orbit.disabled = !view.live;
-  $('hint').textContent = view.live ? 'Scroll to move · Drag to look around' : 'Scroll to move · Click a desk item';
-  requestAnimationFrame(tick);
+  requestAnimationFrame((time) => {
+    tick(time);
+    requestAnimationFrame(() => {
+      loading('Desk ready', 100);
+      showRoom();
+    });
+  });
 }
 
 function tick(time) {
   const dt = Math.min(75, time - (previousFrameTime ?? time - 16));
   previousFrameTime = time;
   const a = motion.matches ? 1 : 1 - Math.exp(-dt / 115);
-  const old = [renderedScroll, lookYaw, lookPitch, lookZoom, lookFocusYaw, lookFocusPitch, lookFocusZoom];
+  const old = [renderedScroll, lookYaw, lookPitch, lookZoom, lookPanX, lookPanY, lookFocusYaw, lookFocusPitch, lookFocusZoom];
   function follow(value, goal) {
     return Math.abs(goal - value) < .0004 ? goal : value + (goal - value) * a;
   }
@@ -643,11 +726,12 @@ function tick(time) {
   lookYaw = follow(lookYaw, yaw);
   lookPitch = follow(lookPitch, pitch);
   lookZoom = follow(lookZoom, zoom);
+  lookPanX = follow(lookPanX, panX);
+  lookPanY = follow(lookPanY, panY);
   lookFocusYaw = follow(lookFocusYaw, focusYaw);
   lookFocusPitch = follow(lookFocusPitch, focusPitch);
   lookFocusZoom = follow(lookFocusZoom, focusZoom);
-  const moving = old.some((value, i) => value !== [renderedScroll, lookYaw, lookPitch, lookZoom, lookFocusYaw, lookFocusPitch, lookFocusZoom][i]);
-  describeChapter(clamp(Math.round(renderedScroll), 0, lastStop));
+  const moving = old.some((value, i) => value !== [renderedScroll, lookYaw, lookPitch, lookZoom, lookPanX, lookPanY, lookFocusYaw, lookFocusPitch, lookFocusZoom][i]);
   const changed = spots.filter(({screen}) => screen?.draw(time));
   view.draw(time, changed.length ? changed : null, moving);
   const panels = view.projectFocus();
@@ -660,5 +744,7 @@ function tick(time) {
 
 initialize().catch((error) => {
   console.error(error);
-  $('load').textContent = 'The room could not load. Reload to try again.';
+  retry.hidden = false;
+  loading('The desk could not load.');
+  progress.hidden = true;
 });

@@ -145,7 +145,7 @@ export async function createRenderedView({viewport, spots, byKey, deskProps, siz
     ctx.save();
     ctx.globalAlpha = alpha;
     if (alpha === 1) {
-      ctx.fillStyle = '#eae9e7';
+      ctx.fillStyle = '#e4e7eb';
       ctx.fillRect(0,0,width,height);
       ctx.drawImage(data.bitmap,rect.x,rect.y,rect.width,rect.height);
       for (const [key,quad] of Object.entries(quads)) {
@@ -162,7 +162,7 @@ export async function createRenderedView({viewport, spots, byKey, deskProps, siz
         layer.height = canvas.height;
       }
       layerCtx.setTransform(dpr,0,0,dpr,0,0);
-      layerCtx.fillStyle = '#eae9e7';
+      layerCtx.fillStyle = '#e4e7eb';
       layerCtx.fillRect(0,0,width,height);
       layerCtx.drawImage(data.bitmap,rect.x,rect.y,rect.width,rect.height);
       for (const [key,quad] of Object.entries(quads)) {
@@ -235,7 +235,9 @@ export async function createRenderedView({viewport, spots, byKey, deskProps, siz
       const quad = projectPanels(target,base);
       const [cx,cy] = center(quad);
       const [sw,sh] = span(quad);
-      const zoom = clamp(Math.min(width*.76 / Math.max(1,sw),height*.71 / Math.max(1,sh)),1,38);
+      const widthShare = focused.screen ? .76 : .52;
+      const heightShare = focused.screen ? .71 : .46;
+      const zoom = clamp(Math.min(width*widthShare / Math.max(1,sw),height*heightShare / Math.max(1,sh)),1,38);
       const factor = 1+(zoom-1)*focusAmount;
       rect = {x: (base.x-cx)*factor + cx + (width/2-cx)*focusAmount,
         y: (base.y-cy)*factor + cy + (height/2-cy)*focusAmount,
@@ -251,7 +253,9 @@ export async function createRenderedView({viewport, spots, byKey, deskProps, siz
       let detail = baseRect(width,height);
       const quad = projectPanels(focusTarget,detail);
       const [cx,cy] = center(quad), [sw,sh] = span(quad);
-      const factor = Math.min(width*.85/sw,height*.77/sh)/focusZoom;
+      const widthShare = focused.screen ? .85 : .58;
+      const heightShare = focused.screen ? .77 : .49;
+      const factor = Math.min(width*widthShare/sw,height*heightShare/sh)/focusZoom;
       detail = {x:(detail.x-cx)*factor+width/2-focusYaw*width*.18,y:(detail.y-cy)*factor+height/2-focusPitch*height*.25,width:detail.width*factor,height:detail.height*factor};
       const projected = paint(focusFrame,detail,mixFocus);
       if (mixFocus > .5) pickQuads = projected;
